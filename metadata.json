@@ -1,0 +1,6 @@
+{
+  "name": "PERLA Jewelry",
+  "description": "Modern luxury artificial jewelry e-commerce storefront featuring engagement rings, wedding sets, eternity bands, birthstone pieces, and tennis bracelets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
