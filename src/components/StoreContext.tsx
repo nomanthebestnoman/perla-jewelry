@@ -14,6 +14,7 @@ import {
   type Product,
   formatPrice,
 } from '../data/catalog';
+import { sendWeb3FormsEmail } from './orderEmail';
 
 const COLLECTION_KEYS: CollectionKey[] = ['all','new','new-year-sale','engagement','engagement-solitaire','engagement-halo','engagement-colored','bands','bands-eternity','bands-classic','bands-multi-row','wedding-sets','wedding-sets-bridal','wedding-sets-vintage','jewelry','earrings','necklaces','bracelets','birthstone','men','gifts','personalized','clearance','collection-luxe','collection-velvet'];
 
@@ -503,6 +504,37 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         shippingAddress: `${info.address}, ${info.postalCode}`,
         paymentMethod: info.paymentMethod,
       };
+      // Email the full order to NOMAN (same Web3Forms as the contact form).
+      // Fire-and-forget: never block or break the order confirmation.
+      void sendWeb3FormsEmail({
+        subject: `Order ${orderNumber}: ${info.customerName} - Perla Jewelry`,
+        from_name: 'Perla Jewelry Checkout',
+        replyto: info.email,
+        'Order Number': orderNumber,
+        'Order Date': record.date,
+        Name: info.customerName,
+        Email: info.email,
+        Phone: info.phone || 'Not provided',
+        Address: info.address,
+        'Postal Code': info.postalCode,
+        'Payment Method': info.paymentMethod,
+        Items:
+          record.items
+            .map(
+              (i) =>
+                `${i.title} (${i.metal}, size ${i.size}) x${i.quantity} — ${formatPrice(i.price * i.quantity, currency)}` +
+                (i.engraving ? ` [Engraving: ${i.engraving}]` : '')
+            )
+            .join('\n') || 'None',
+        Subtotal: formatPrice(cartSubtotal, currency),
+        Discount: cartDiscount > 0 ? `-${formatPrice(cartDiscount, currency)}` : 'None',
+        'Promo Code': promoCode || 'None',
+        Shipping: 'Free',
+        Total: formatPrice(cartTotal, currency),
+        Currency: currency,
+      }).then((ok) => {
+        if (!ok) console.warn('Order email could not be sent for', orderNumber);
+      });
       setOrders((prev) => [record, ...prev]);
       if (user) {
         setUser({

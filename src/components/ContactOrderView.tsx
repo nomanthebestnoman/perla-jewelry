@@ -2,10 +2,8 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { ArrowLeft, CheckCircle2, Mail, Clock, MapPin, Award, LogOut } from 'lucide-react';
 import { PRODUCTS } from '../data/catalog';
 import { useStore } from './StoreContext';
+import { sendWeb3FormsEmail } from './orderEmail';
 
-// Same Web3Forms form NOMAN uses on his portfolio: submissions are emailed
-// automatically to nomanthebestnoman6@gmail.com, no email app opens.
-const WEB3FORMS_ACCESS_KEY = '65d038d2-abec-40e1-aa01-a0b612c29408';
 
 const inputCls =
   'w-full border border-neutral-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#6B0F1A] bg-white';
@@ -41,26 +39,20 @@ export function ContactOrderView() {
     setError('');
     const selected = form.product || (cart.length ? 'Items in my bag (see below)' : 'General enquiry');
     try {
-      const res = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: WEB3FORMS_ACCESS_KEY,
-          subject: `Order: ${form.name} - Perla Jewelry`,
-          from_name: 'Perla Jewelry Order Form',
-          replyto: form.email,
-          Name: form.name,
-          Email: form.email,
-          Phone: form.phone || 'Not provided',
-          Address: form.address || 'Not provided',
-          'Selected Product': selected,
-          Quantity: form.quantity,
-          'Bag Items': cartSummary || 'None',
-          Message: form.message || 'No message',
-        }),
+      const ok = await sendWeb3FormsEmail({
+        subject: `Order: ${form.name} - Perla Jewelry`,
+        from_name: 'Perla Jewelry Order Form',
+        replyto: form.email,
+        Name: form.name,
+        Email: form.email,
+        Phone: form.phone || 'Not provided',
+        Address: form.address || 'Not provided',
+        'Selected Product': selected,
+        Quantity: form.quantity,
+        'Bag Items': cartSummary || 'None',
+        Message: form.message || 'No message',
       });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data || data.success !== true) throw new Error('send failed');
+      if (!ok) throw new Error('send failed');
       setSent(true);
       showToast('Order submitted successfully');
       setForm({ name: '', email: '', phone: '', address: '', product: '', quantity: '1', message: '' });
