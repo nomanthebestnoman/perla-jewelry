@@ -1,23 +1,10 @@
 import { useState, useMemo } from 'react';
 import { ArrowLeft, ChevronDown } from 'lucide-react';
-import { COLLECTION_META, type CollectionKey } from '../data/catalog';
+import { COLLECTION_META } from '../data/catalog';
 import { useStore, getProductsByCollection } from './StoreContext';
 import { ProductCard } from './ProductCard';
 
 type SortMode = 'featured' | 'price-asc' | 'price-desc' | 'savings';
-
-const FILTER_SHORTCUTS: { label: string; collection: CollectionKey }[] = [
-  { label: 'All', collection: 'all' },
-  { label: 'New Year Sale', collection: 'new-year-sale' },
-  { label: 'Engagement', collection: 'engagement' },
-  { label: 'Bands', collection: 'bands' },
-  { label: 'Wedding Sets', collection: 'wedding-sets' },
-  { label: 'Earrings', collection: 'earrings' },
-  { label: 'Necklaces', collection: 'necklaces' },
-  { label: 'Bracelets', collection: 'bracelets' },
-  { label: 'Birthstone', collection: 'birthstone' },
-  { label: 'Men', collection: 'men' },
-];
 
 export function CatalogView() {
   const { activeCollection, navigateToHome, navigateToCollection } = useStore();
@@ -76,28 +63,7 @@ export function CatalogView() {
 
       {/* Filter & Sort Toolbar */}
       <div className="border-b border-neutral-200 bg-[#FAFAFA] sticky top-16 sm:top-[70px] z-30">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
-          {/* Interactive filter tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
-            {FILTER_SHORTCUTS.map((chip) => {
-              const isActive = activeCollection === chip.collection;
-              return (
-                <button
-                  key={chip.collection}
-                  type="button"
-                  onClick={() => navigateToCollection(chip.collection)}
-                  className={`px-3 py-1.5 text-[11px] font-medium tracking-[0.06em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                    isActive
-                      ? 'bg-[#6B0F1A] text-white'
-                      : 'bg-white text-[#333333] border border-neutral-200 hover:border-[#6B0F1A] hover:text-[#6B0F1A]'
-                  }`}
-                >
-                  {chip.label}
-                </button>
-              );
-            })}
-          </div>
-
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center justify-end gap-3">
           {/* Count + Sort */}
           <div className="flex items-center justify-between md:justify-end gap-4 shrink-0 text-[12px]">
             <span className="text-[#777777] whitespace-nowrap tabular-nums">
