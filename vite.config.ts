@@ -3,12 +3,37 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+// @ts-ignore - plain JS data module with embedded icon binaries
+import {ICON_FILES} from './icon-assets.mjs';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      // Writes the real binary shortcut/favicon icons (PNG + ICO) into dist/
+      // so Chrome shortcuts show the Perla "P" logo instead of a letter.
+      // Source binaries are embedded as base64 in icon-assets.mjs because
+      // they are committed through a text-only GitHub API.
+      {
+        name: 'write-perla-icons',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          if (!fs.existsSync(distDir)) {
+            return;
+          }
+          for (const [name, base64] of Object.entries(ICON_FILES)) {
+            fs.writeFileSync(
+              path.join(distDir, name),
+              Buffer.from(base64 as string, 'base64'),
+            );
+          }
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
