@@ -173,7 +173,7 @@ export function AboutView() {
 }
 
 export function RewardsView() {
-  const { user, setAuthModalOpen, navigateToHome, navigateToCollection } = useStore();
+  const { user, navigateToView, navigateToHome, navigateToCollection } = useStore();
 
   return (
     <main className="bg-white min-h-[65vh]">
@@ -198,7 +198,7 @@ export function RewardsView() {
           {!user && (
             <button
               type="button"
-              onClick={() => setAuthModalOpen(true)}
+              onClick={() => navigateToView('account')}
               className="mt-7 bg-white hover:bg-[#F3ECE9] text-[#1A1A1A] px-8 py-3 text-[12px] font-semibold tracking-[0.16em] uppercase cursor-pointer"
             >
               Join Free &amp; Get 250 Points

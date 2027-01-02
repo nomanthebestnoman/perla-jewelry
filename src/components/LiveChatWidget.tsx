@@ -36,7 +36,7 @@ function getReply(input: string): string {
 }
 
 export function LiveChatWidget() {
-  const { setContactModalOpen } = useStore();
+  const { navigateToView } = useStore();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -134,7 +134,7 @@ export function LiveChatWidget() {
               type="button"
               onClick={() => {
                 setOpen(false);
-                setContactModalOpen(true);
+                navigateToView('contact');
               }}
               className="text-[10.5px] px-2.5 py-1 border border-neutral-300 text-[#555555] hover:border-[#6B0F1A] hover:text-[#6B0F1A] transition-colors cursor-pointer"
             >

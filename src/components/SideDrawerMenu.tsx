@@ -50,10 +50,7 @@ export function SideDrawerMenu() {
             </span>
             <button
               type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                setContactModalOpen(true);
-              }}
+              onClick={() => navigateToView('contact')}
               className="hover:text-[#6B0F1A] transition-colors cursor-pointer py-1 whitespace-nowrap"
             >
               CONTACT US
@@ -79,13 +76,7 @@ export function SideDrawerMenu() {
               <div key={item.id} className="py-0.5">
                 <button
                   type="button"
-                  onClick={() => {
-                    if (hasSub) {
-                      setExpandedId(isExpanded ? null : item.id);
-                    } else {
-                      navigateToCollection(item.collection);
-                    }
-                  }}
+                  onClick={() => navigateToCollection(item.collection)}
                   className={`w-full flex items-center justify-between py-3.5 text-left text-[12px] tracking-[0.15em] font-medium transition-colors cursor-pointer ${
                     item.highlight
                       ? 'text-[#6B0F1A] font-semibold'
@@ -97,11 +88,21 @@ export function SideDrawerMenu() {
                     {item.label}
                   </span>
                   {hasSub ? (
-                    isExpanded ? (
-                      <ChevronDown className="w-4 h-4 text-[#6B0F1A] stroke-[1.6]" />
-                    ) : (
-                      <ChevronRight className="w-4 h-4 text-neutral-400 stroke-[1.6]" />
-                    )
+                    <span
+                      role="button"
+                      aria-label={`Show ${item.label} subcategories`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setExpandedId(isExpanded ? null : item.id);
+                      }}
+                      className="p-1 -mr-1"
+                    >
+                      {isExpanded ? (
+                        <ChevronDown className="w-4 h-4 text-[#6B0F1A] stroke-[1.6]" />
+                      ) : (
+                        <ChevronRight className="w-4 h-4 text-neutral-400 stroke-[1.6]" />
+                      )}
+                    </span>
                   ) : null}
                 </button>
 
@@ -154,14 +155,32 @@ export function SideDrawerMenu() {
           <div className="flex flex-col gap-2.5 pt-1 text-[13px]">
             <button
               type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                setAuthModalOpen(true);
-              }}
+              onClick={() => navigateToView('account')}
               className="flex items-center gap-2.5 text-[#1A1A1A] hover:text-[#6B0F1A] transition-colors cursor-pointer font-medium py-0.5"
             >
               <User className="w-4 h-4 stroke-[1.6]" />
               <span>{user ? `${user.name} (${user.points} pts)` : 'Login / Register'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToView('contact')}
+              className="text-left text-[#555555] hover:text-[#6B0F1A] transition-colors cursor-pointer py-0.5"
+            >
+              Contact &amp; Order
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToView('gallery')}
+              className="text-left text-[#555555] hover:text-[#6B0F1A] transition-colors cursor-pointer py-0.5"
+            >
+              Customer Gallery
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToView('rewards')}
+              className="text-left text-[#555555] hover:text-[#6B0F1A] transition-colors cursor-pointer py-0.5"
+            >
+              Rewards Club
             </button>
             <button
               type="button"

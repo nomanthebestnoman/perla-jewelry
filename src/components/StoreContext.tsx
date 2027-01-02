@@ -15,6 +15,29 @@ import {
   formatPrice,
 } from '../data/catalog';
 
+const COLLECTION_KEYS: CollectionKey[] = ['all','new','new-year-sale','engagement','engagement-solitaire','engagement-halo','engagement-colored','bands','bands-eternity','bands-classic','bands-multi-row','wedding-sets','wedding-sets-bridal','wedding-sets-vintage','jewelry','earrings','necklaces','bracelets','birthstone','men','gifts','personalized','clearance','collection-luxe','collection-velvet'];
+
+export function routeForView(view: ActiveView, collection?: CollectionKey): string {
+  if (view === 'home') return '/';
+  if (view === 'catalog') return `/collections/${collection ?? 'all'}`;
+  return `/${view}`;
+}
+
+function parseRoute(pathname: string): { view: ActiveView; collection: CollectionKey } {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  if (path === '/') return { view: 'home', collection: 'all' };
+  const m = path.match(/^\/collections\/([a-z-]+)$/);
+  if (m && (COLLECTION_KEYS as string[]).includes(m[1])) {
+    return { view: 'catalog', collection: m[1] as CollectionKey };
+  }
+  if (path === '/gallery') return { view: 'gallery', collection: 'all' };
+  if (path === '/about') return { view: 'about', collection: 'all' };
+  if (path === '/rewards') return { view: 'rewards', collection: 'all' };
+  if (path === '/contact' || path === '/order') return { view: 'contact', collection: 'all' };
+  if (path === '/account') return { view: 'account', collection: 'all' };
+  return { view: 'home', collection: 'all' };
+}
+
 export interface CartItem {
   key: string;
   productId: string;
@@ -49,7 +72,7 @@ export interface OrderRecord {
   paymentMethod: string;
 }
 
-export type ActiveView = 'home' | 'catalog' | 'gallery' | 'about' | 'rewards';
+export type ActiveView = 'home' | 'catalog' | 'gallery' | 'about' | 'rewards' | 'contact' | 'account';
 
 interface ToastMessage {
   id: number;
@@ -150,8 +173,9 @@ function readStorage<T>(key: string, fallback: T): T {
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [activeView, setActiveView] = useState<ActiveView>('home');
-  const [activeCollection, setActiveCollection] = useState<CollectionKey>('all');
+  const [initialRoute] = useState(() => parseRoute(window.location.pathname));
+  const [activeView, setActiveView] = useState<ActiveView>(initialRoute.view);
+  const [activeCollection, setActiveCollection] = useState<CollectionKey>(initialRoute.collection);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -238,27 +262,49 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }, 3000);
   }, []);
 
+  const pushRoute = useCallback((path: string) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState(null, '', path);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const route = parseRoute(window.location.pathname);
+      setActiveView(route.view);
+      setActiveCollection(route.collection);
+      setMenuOpen(false);
+      setSearchOpen(false);
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const navigateToHome = useCallback(() => {
     setActiveView('home');
     setMenuOpen(false);
     setSearchOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+    pushRoute('/');
+  }, [pushRoute]);
 
   const navigateToCollection = useCallback((collection: CollectionKey) => {
     setActiveCollection(collection);
     setActiveView('catalog');
     setMenuOpen(false);
     setSearchOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+    pushRoute(routeForView('catalog', collection));
+  }, [pushRoute]);
 
   const navigateToView = useCallback((view: ActiveView) => {
     setActiveView(view);
     setMenuOpen(false);
     setSearchOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+    setContactModalOpen(false);
+    setAuthModalOpen(false);
+    pushRoute(routeForView(view));
+  }, [pushRoute]);
 
   const setCurrency = useCallback(
     (next: CurrencyCode) => {

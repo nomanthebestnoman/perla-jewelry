@@ -6,6 +6,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { HomeView } from './components/HomeView';
 import { CatalogView } from './components/CatalogView';
 import { GalleryView, AboutView, RewardsView } from './components/SecondaryViews';
+import { ContactOrderView, AccountView } from './components/ContactOrderView';
 import { ProductModal } from './components/ProductModal';
 import { AuthModal, ContactModal } from './components/AuthContactModals';
 import { Footer } from './components/Footer';
@@ -25,6 +26,8 @@ function PerlaStorefront() {
         {activeView === 'gallery' && <GalleryView />}
         {activeView === 'about' && <AboutView />}
         {activeView === 'rewards' && <RewardsView />}
+        {activeView === 'contact' && <ContactOrderView />}
+        {activeView === 'account' && <AccountView />}
       </div>
 
       <Footer />

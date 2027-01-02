@@ -128,7 +128,7 @@ export function Footer() {
               <li>
                 <button
                   type="button"
-                  onClick={() => setContactModalOpen(true)}
+                  onClick={() => navigateToView('contact')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   Contact Us
@@ -137,7 +137,7 @@ export function Footer() {
               <li>
                 <button
                   type="button"
-                  onClick={() => setAuthModalOpen(true)}
+                  onClick={() => navigateToView('account')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   Rewards &amp; Account

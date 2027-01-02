@@ -340,7 +340,7 @@ export function HomeView() {
             </p>
             <button
               type="button"
-              onClick={() => (user ? navigateToView('rewards') : setAuthModalOpen(true))}
+              onClick={() => (user ? navigateToView('rewards') : navigateToView('account'))}
               className="mt-7 inline-flex items-center gap-1.5 bg-white hover:bg-[#F3ECE9] text-[#1A1A1A] px-8 py-3 text-[12px] font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>{user ? 'View My Rewards' : 'Join Now'}</span>
